@@ -1,0 +1,4 @@
+scikit-learn
+pytest
+# optional, for watson_adapter.py
+# ibm-watson

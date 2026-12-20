@@ -1,0 +1,32 @@
+{
+  "greeting": {
+    "examples": ["hi", "hello", "hey there", "good morning", "hello assistant", "good evening"],
+    "reply": "Hello! I'm the IT helpdesk assistant. I can help with password resets, VPN problems, software requests and ticket status.",
+    "action": null
+  },
+  "password_reset": {
+    "examples": ["I forgot my password", "reset my password", "cannot log in to my account", "my account is locked", "password expired", "unable to sign in", "I need a new password"],
+    "reply": "I've raised a password reset request. You'll get a reset link on your registered email shortly.",
+    "action": "create_ticket"
+  },
+  "vpn_issue": {
+    "examples": ["VPN is not connecting", "cannot connect to vpn", "vpn keeps disconnecting", "remote access not working", "unable to connect from home", "vpn timeout error"],
+    "reply": "I've logged a VPN issue. Meanwhile, restart the VPN client and check your internet connection.",
+    "action": "create_ticket"
+  },
+  "software_request": {
+    "examples": ["I need to install software", "please install python on my laptop", "request for new software", "can you install vs code", "need access to a new application", "software installation request"],
+    "reply": "I've created a software installation request and sent it for approval.",
+    "action": "create_ticket"
+  },
+  "ticket_status": {
+    "examples": ["what is the status of my ticket", "check my ticket", "any update on my request", "track my ticket", "is my issue resolved", "ticket status"],
+    "reply": "Here are your most recent tickets:",
+    "action": "list_tickets"
+  },
+  "goodbye": {
+    "examples": ["bye", "goodbye", "thanks, that's all", "thank you", "see you later", "that is all"],
+    "reply": "Glad I could help. Goodbye!",
+    "action": null
+  }
+}
