@@ -1,0 +1,291 @@
+{
+  "name": "IT Helpdesk Assistant",
+  "description": "Intents for the IT helpdesk assistant (generated from data/intents.json)",
+  "language": "en",
+  "intents": [
+    {
+      "intent": "greeting",
+      "examples": [
+        {
+          "text": "hi"
+        },
+        {
+          "text": "hello"
+        },
+        {
+          "text": "hey there"
+        },
+        {
+          "text": "good morning"
+        },
+        {
+          "text": "hello assistant"
+        },
+        {
+          "text": "good evening"
+        }
+      ]
+    },
+    {
+      "intent": "password_reset",
+      "examples": [
+        {
+          "text": "I forgot my password"
+        },
+        {
+          "text": "reset my password"
+        },
+        {
+          "text": "cannot log in to my account"
+        },
+        {
+          "text": "my account is locked"
+        },
+        {
+          "text": "password expired"
+        },
+        {
+          "text": "unable to sign in"
+        },
+        {
+          "text": "I need a new password"
+        }
+      ]
+    },
+    {
+      "intent": "vpn_issue",
+      "examples": [
+        {
+          "text": "VPN is not connecting"
+        },
+        {
+          "text": "cannot connect to vpn"
+        },
+        {
+          "text": "vpn keeps disconnecting"
+        },
+        {
+          "text": "remote access not working"
+        },
+        {
+          "text": "unable to connect from home"
+        },
+        {
+          "text": "vpn timeout error"
+        }
+      ]
+    },
+    {
+      "intent": "software_request",
+      "examples": [
+        {
+          "text": "I need to install software"
+        },
+        {
+          "text": "please install python on my laptop"
+        },
+        {
+          "text": "request for new software"
+        },
+        {
+          "text": "can you install vs code"
+        },
+        {
+          "text": "need access to a new application"
+        },
+        {
+          "text": "software installation request"
+        }
+      ]
+    },
+    {
+      "intent": "ticket_status",
+      "examples": [
+        {
+          "text": "what is the status of my ticket"
+        },
+        {
+          "text": "check my ticket"
+        },
+        {
+          "text": "any update on my request"
+        },
+        {
+          "text": "track my ticket"
+        },
+        {
+          "text": "is my issue resolved"
+        },
+        {
+          "text": "ticket status"
+        }
+      ]
+    },
+    {
+      "intent": "goodbye",
+      "examples": [
+        {
+          "text": "bye"
+        },
+        {
+          "text": "goodbye"
+        },
+        {
+          "text": "thanks, that's all"
+        },
+        {
+          "text": "thank you"
+        },
+        {
+          "text": "see you later"
+        },
+        {
+          "text": "that is all"
+        }
+      ]
+    }
+  ],
+  "entities": [],
+  "dialog_nodes": [
+    {
+      "dialog_node": "node_greeting",
+      "title": "greeting",
+      "conditions": "#greeting",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "Hello! I'm the IT helpdesk assistant. I can help with password resets, VPN problems, software requests and ticket status."
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      }
+    },
+    {
+      "dialog_node": "node_password_reset",
+      "title": "password_reset",
+      "conditions": "#password_reset",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "I've raised a password reset request. You'll get a reset link on your registered email shortly."
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "previous_sibling": "node_greeting"
+    },
+    {
+      "dialog_node": "node_vpn_issue",
+      "title": "vpn_issue",
+      "conditions": "#vpn_issue",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "I've logged a VPN issue. Meanwhile, restart the VPN client and check your internet connection."
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "previous_sibling": "node_password_reset"
+    },
+    {
+      "dialog_node": "node_software_request",
+      "title": "software_request",
+      "conditions": "#software_request",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "I've created a software installation request and sent it for approval."
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "previous_sibling": "node_vpn_issue"
+    },
+    {
+      "dialog_node": "node_ticket_status",
+      "title": "ticket_status",
+      "conditions": "#ticket_status",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "Here are your most recent tickets:"
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "previous_sibling": "node_software_request"
+    },
+    {
+      "dialog_node": "node_goodbye",
+      "title": "goodbye",
+      "conditions": "#goodbye",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "Glad I could help. Goodbye!"
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      },
+      "previous_sibling": "node_ticket_status"
+    },
+    {
+      "dialog_node": "anything_else",
+      "title": "Anything else",
+      "conditions": "anything_else",
+      "previous_sibling": "node_goodbye",
+      "output": {
+        "generic": [
+          {
+            "response_type": "text",
+            "values": [
+              {
+                "text": "I'm not sure I understood. Let me pass this to a human agent."
+              }
+            ],
+            "selection_policy": "sequential"
+          }
+        ]
+      }
+    }
+  ],
+  "counterexamples": [],
+  "metadata": {
+    "api_version": {
+      "major_version": "v2",
+      "minor_version": "2018-11-08"
+    }
+  },
+  "learning_opt_out": false
+}

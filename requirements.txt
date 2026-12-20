@@ -1,4 +1,3 @@
 scikit-learn
 pytest
-# optional, for watson_adapter.py
-# ibm-watson
+ibm-watson>=11  # only needed for --watson mode

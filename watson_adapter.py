@@ -1,28 +1,65 @@
-"""Optional: send messages to an IBM watsonx Assistant instance.
+"""Use IBM watsonx Assistant as the intent classifier.
 
-Setup (after you create a free IBM Cloud account and an Assistant):
-    pip install ibm-watson
-    set WATSON_APIKEY, WATSON_URL and WATSON_ASSISTANT_ID as environment variables
+watsonx Assistant understands the user's message and returns the matching
+intents with confidence scores. The local app still owns the process
+automation: ticket creation, ticket status and escalation to a human agent.
+
+Setup: see "Run with IBM watsonx Assistant" in README.md.
+Environment variables:
+    WATSON_APIKEY          API key of the watsonx Assistant service instance
+    WATSON_URL             service URL, e.g. https://api.au-syd.assistant.watson.cloud.ibm.com
+    WATSON_ASSISTANT_ID    from Assistant settings > Assistant IDs and API details
+    WATSON_ENVIRONMENT_ID  draft or live environment ID (Environments > settings > API details)
 """
 import os
 
-from ibm_watson import AssistantV2
-from ibm_cloud_sdk_core.authenticators import IAMAuthenticator
+API_VERSION = "2024-08-25"
 
 
-def ask_watson(message, session_id=None):
-    assistant = AssistantV2(
-        version="2023-06-15",
-        authenticator=IAMAuthenticator(os.environ["WATSON_APIKEY"]),
-    )
-    assistant.set_service_url(os.environ["WATSON_URL"])
-    assistant_id = os.environ["WATSON_ASSISTANT_ID"]
-    if session_id is None:
-        session_id = assistant.create_session(assistant_id=assistant_id).get_result()["session_id"]
-    response = assistant.message(
-        assistant_id=assistant_id,
-        session_id=session_id,
-        input={"message_type": "text", "text": message},
-    ).get_result()
-    texts = [r["text"] for r in response["output"]["generic"] if r["response_type"] == "text"]
-    return " ".join(texts), session_id
+def _default_service():
+    from ibm_cloud_sdk_core.authenticators import IAMAuthenticator
+    from ibm_watson import AssistantV2
+
+    service = AssistantV2(version=API_VERSION, authenticator=IAMAuthenticator(os.environ["WATSON_APIKEY"]))
+    service.set_service_url(os.environ["WATSON_URL"])
+    return service
+
+
+class WatsonClassifier:
+    """Sends each message to watsonx Assistant and returns its ranked intents."""
+
+    def __init__(self, service=None, assistant_id=None, environment_id=None):
+        self.service = service or _default_service()
+        self.assistant_id = assistant_id or os.environ["WATSON_ASSISTANT_ID"]
+        self.environment_id = environment_id or os.environ["WATSON_ENVIRONMENT_ID"]
+        self.session_id = None
+
+    def _ensure_session(self):
+        if self.session_id is None:
+            result = self.service.create_session(
+                assistant_id=self.assistant_id, environment_id=self.environment_id
+            ).get_result()
+            self.session_id = result["session_id"]
+        return self.session_id
+
+    def ask(self, message):
+        """Return the raw watsonx Assistant response for one user message."""
+        return self.service.message(
+            assistant_id=self.assistant_id,
+            environment_id=self.environment_id,
+            session_id=self._ensure_session(),
+            input={"message_type": "text", "text": message, "options": {"alternate_intents": True}},
+        ).get_result()
+
+    def classify(self, message, top_n=3):
+        """Return [(intent, confidence), ...] ranked by watsonx Assistant."""
+        intents = self.ask(message).get("output", {}).get("intents", [])
+        ranked = sorted(((i["intent"], float(i["confidence"])) for i in intents), key=lambda p: -p[1])
+        return ranked[:top_n] or [("irrelevant", 0.0)]
+
+    def close(self):
+        if self.session_id is not None:
+            self.service.delete_session(
+                assistant_id=self.assistant_id, environment_id=self.environment_id, session_id=self.session_id
+            )
+            self.session_id = None

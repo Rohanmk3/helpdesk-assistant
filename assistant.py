@@ -38,9 +38,11 @@ class TicketStore:
 
 
 class HelpdeskAssistant:
-    def __init__(self, intents_path=BASE / "data" / "intents.json", store=None):
+    def __init__(self, intents_path=BASE / "data" / "intents.json", store=None, classifier=None):
         self.intents = json.loads(Path(intents_path).read_text())
         self.store = store or TicketStore()
+        # Optional external classifier (e.g. WatsonClassifier); the local model is the default.
+        self.classifier = classifier
         texts, labels = [], []
         for name, spec in self.intents.items():
             for example in spec["examples"]:
@@ -54,6 +56,8 @@ class HelpdeskAssistant:
 
     def classify(self, message, top_n=3):
         """Return the top intents with confidence scores."""
+        if self.classifier is not None:
+            return self.classifier.classify(message, top_n=top_n)
         probs = self.model.predict_proba([message])[0]
         ranked = sorted(zip(self.model.classes_, probs), key=lambda p: -p[1])
         return [(name, float(score)) for name, score in ranked[:top_n]]
@@ -69,7 +73,15 @@ class HelpdeskAssistant:
                 "reply": f"I'm not sure I understood. I've passed this to a human agent (ticket #{ticket_id}).",
                 "agent_suggestions": suggestions,
             }
-        spec = self.intents[intent]
+        spec = self.intents.get(intent)
+        if spec is None:  # intent the external classifier knows but this app does not
+            ticket_id = self.store.create("escalation", message)
+            return {
+                "intent": "escalate_to_agent",
+                "confidence": confidence,
+                "reply": f"I've passed this to a human agent (ticket #{ticket_id}).",
+                "agent_suggestions": suggestions,
+            }
         reply = spec["reply"]
         if spec["action"] == "create_ticket":
             reply += f" Ticket #{self.store.create(intent, message)} created."
